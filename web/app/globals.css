@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 246 247 249;
+  --surface: 255 255 255;
+  --subtle: 241 243 246;
+  --line: 226 229 235;
+  --fg: 17 24 39;
+  --muted: 100 110 127;
+  --accent: 79 70 229;
+  --accent-fg: 255 255 255;
+  --accent-soft: 238 238 253;
+  --danger: 200 38 38;
+  --danger-soft: 253 236 236;
+  --warn: 180 100 0;
+  --warn-soft: 255 244 224;
+  --ok: 21 128 61;
+  --ok-soft: 230 246 236;
+  --info: 3 105 161;
+  --info-soft: 230 244 252;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: 14 16 21;
+  --surface: 22 25 32;
+  --subtle: 32 36 45;
+  --line: 44 49 60;
+  --fg: 232 235 241;
+  --muted: 150 158 173;
+  --accent: 129 140 248;
+  --accent-fg: 14 16 21;
+  --accent-soft: 35 38 66;
+  --danger: 248 113 113;
+  --danger-soft: 60 28 30;
+  --warn: 251 191 36;
+  --warn-soft: 58 44 14;
+  --ok: 74 222 128;
+  --ok-soft: 20 48 33;
+  --info: 56 189 248;
+  --info-soft: 15 44 62;
+  color-scheme: dark;
+}
+
+html, body { height: 100%; }
+body { @apply bg-bg text-fg antialiased; font-size: 14px; }
+
+/* visible keyboard focus everywhere */
+:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; border-radius: 4px; }
+
+@layer components {
+  .input { @apply w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-60; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-accent text-accent-fg hover:opacity-90; }
+  .btn-secondary { @apply btn border border-line bg-surface text-fg hover:bg-subtle; }
+  .btn-ghost { @apply btn text-muted hover:bg-subtle hover:text-fg; }
+  .btn-danger { @apply btn bg-danger text-white hover:opacity-90; }
+  .card { @apply rounded-lg border border-line bg-surface shadow-card; }
+  .th { @apply whitespace-nowrap px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted; }
+  .td { @apply px-3 py-2.5 align-middle; }
+}
+
+.skeleton { @apply animate-pulse rounded bg-subtle; }

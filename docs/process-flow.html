@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website CRM – Process Flow</title>
+<style>
+  :root{--ink:#0f172a;--mut:#475569;--line:#cbd5e1;--web:#0ea5e9;--crm:#4f46e5;--team:#059669;--db:#b45309}
+  *{box-sizing:border-box} body{margin:0;background:#f1f5f9;color:var(--ink);font-family:system-ui,Segoe UI,Roboto,sans-serif;padding:20px 28px 90px}
+  h1{margin:0 0 2px;font-size:26px} .sub{margin:0 0 14px;color:var(--mut);font-size:15px}
+  .band{border-radius:14px;padding:10px 14px 14px;margin-bottom:12px;border:2px solid}
+  .band h2{margin:0 0 8px;font-size:13px;letter-spacing:.9px;text-transform:uppercase}
+  .web{background:#e0f2fe;border-color:var(--web)} .web h2{color:#0369a1}
+  .crm{background:#eef2ff;border-color:var(--crm)} .crm h2{color:#3730a3}
+  .team{background:#d1fae5;border-color:var(--team)} .team h2{color:#047857}
+  .flow{display:flex;align-items:stretch;gap:6px}
+  .card{flex:1;background:#fff;border-radius:10px;padding:10px 12px;border:1px solid var(--line);min-width:0;position:relative}
+  .n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;align-items:center;justify-content:center;font-size:14px;margin-right:6px}
+  .card b{font-size:15px} .card p{margin:6px 0 6px;font-size:13.5px;line-height:1.4;color:#334155}
+  .arrow{align-self:center;font-size:26px;color:#64748b;font-weight:700}
+  .store{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:4px}
+  .store i{font-style:normal;font-size:11.5px;color:var(--db);font-weight:700}
+  code{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:5px;padding:1px 6px;font-size:12px;font-weight:700}
+  .none{font-size:12px;color:#94a3b8}
+  .down{text-align:center;font-size:22px;color:#64748b;margin:-6px 0 2px}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:14px}
+  th,td{padding:9px 12px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top} th{background:#0f172a;color:#fff;font-size:13px}
+  td:first-child{white-space:nowrap}
+  h3{margin:26px 0 8px}
+</style>
+</head>
+<body>
+<section id="flow">
+  <h1>Website CRM – how an enquiry becomes a customer</h1>
+  <p class="sub">Follow the numbers 1 → 10. Orange tags show <b>which database table saves the data</b> at that step.</p>
+
+  <div class="band web"><h2>A · On your website (the visitor)</h2>
+    <div class="flow">
+      <div class="card"><b><span class="n">1</span>Visitor fills the form</b><p>Name, email, phone, service, message. The page also remembers where they came from (Google Ads, campaign…).</p><div class="none">Nothing saved yet</div></div>
+      <div class="arrow">➜</div>
+      <div class="card"><b><span class="n">2</span>Website server sends it</b><p>The website's own server posts the form to the CRM with a secret <b>API key</b> (never visible in the browser).</p><div class="none">Nothing saved yet</div></div>
+    </div></div>
+  <div class="down">▼</div>
+
+  <div class="band crm"><h2>B · Inside the CRM – automatic, takes a few seconds</h2>
+    <div class="flow">
+      <div class="card"><b><span class="n">3</span>Safety checks</b><p>Valid API key? Spam trap empty? Too many submissions? Email/phone valid? Bad ones are refused.</p><div class="none">Spam is saved as “spam”, not as a lead</div></div>
+      <div class="arrow">➜</div>
+      <div class="card"><b><span class="n">4</span>Save the enquiry</b><p>Saved <u>exactly as received</u> (full copy) before anything else, so no enquiry is ever lost.</p><div class="store"><i>SAVED IN</i><code>enquiries</code></div></div>
+      <div class="arrow">➜</div>
+      <div class="card"><b><span class="n">5</span>Find or create the person</b><p>Same email already known? Then it joins their open lead. New person? A contact, company and lead are created.</p><div class="store"><i>SAVED IN</i><code>contacts</code><code>companies</code><code>leads</code></div></div>
+    </div>
+    <div class="down">▼</div>
+    <div class="flow">
+      <div class="card"><b><span class="n">6</span>Pick an owner</b><p>Assignment rules or round-robin choose a salesperson. If nobody matches, managers are alerted.</p><div class="store"><i>SAVED IN</i><code>leads.owner_id</code><code>activities</code></div></div>
+      <div class="arrow">➜</div>
+      <div class="card"><b><span class="n">7</span>Tell everyone</b><p>Visitor gets an acknowledgement email. The owner gets a bell alert and an email with a link to the lead.</p><div class="store"><i>SAVED IN</i><code>email_logs</code><code>notifications</code></div></div>
+    </div></div>
+  <div class="down">▼</div>
+
+  <div class="band team"><h2>C · Your sales team (people)</h2>
+    <div class="flow">
+      <div class="card"><b><span class="n">8</span>Work the lead</b><p>Call, email, add notes, set follow-ups, move status: Assigned → Contacted → Qualifying → Qualified. Every action is on the timeline.</p><div class="store"><i>SAVED IN</i><code>follow_ups</code><code>notes</code><code>activities</code><code>lead_status_history</code></div></div>
+      <div class="arrow">➜</div>
+      <div class="card"><b><span class="n">9</span>Convert to customer + deal</b><p>One click on a Qualified lead creates the customer and a deal in the pipeline.</p><div class="store"><i>SAVED IN</i><code>deals</code><code>deal_stage_history</code></div></div>
+      <div class="arrow">➜</div>
+      <div class="card"><b><span class="n">10</span>Win or lose the deal</b><p>Discovery → Proposal → Negotiation → <b>Won</b> (or Lost with a reason). Dashboard and reports update.</p><div class="store"><i>SAVED IN</i><code>deals.won_at</code><code>lost_reasons</code></div></div>
+    </div></div>
+</section>
+
+<section id="storage">
+  <h3>Where is each piece of information stored? (MySQL database <code>crm</code>)</h3>
+  <table>
+    <tr><th>What</th><th>Table</th><th>Where you see it in the CRM screen</th></tr>
+    <tr><td>The raw website submission</td><td><code>enquiries</code></td><td>Enquiries → Enquiry inbox (click a row for the full payload)</td></tr>
+    <tr><td>The person</td><td><code>contacts</code></td><td>Customers → Contacts</td></tr>
+    <tr><td>Their company</td><td><code>companies</code></td><td>Customers → Companies</td></tr>
+    <tr><td>The sales opportunity before it is a customer</td><td><code>leads</code></td><td>Leads</td></tr>
+    <tr><td>Who did what and when</td><td><code>activities</code>, <code>lead_status_history</code></td><td>Lead page → Timeline</td></tr>
+    <tr><td>Emails sent by the CRM</td><td><code>email_logs</code></td><td>Communication → Email log</td></tr>
+    <tr><td>Bell alerts</td><td><code>notifications</code></td><td>Bell icon (top right)</td></tr>
+    <tr><td>Follow-ups, tasks, notes, files</td><td><code>follow_ups</code>, <code>tasks</code>, <code>notes</code>, <code>attachments</code></td><td>Follow-ups, Tasks, lead page tabs</td></tr>
+    <tr><td>Deals and their stage history</td><td><code>deals</code>, <code>deal_stage_history</code></td><td>Deals → Pipeline</td></tr>
+    <tr><td>Everything sensitive someone changed</td><td><code>audit_logs</code></td><td>Settings → Audit log</td></tr>
+  </table>
+</section>
+</body>
+</html>

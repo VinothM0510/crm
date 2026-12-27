@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Solution – Demo website</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#f8fafc}
+  header{background:#0f172a;color:#fff;padding:16px 40px;display:flex;justify-content:space-between;align-items:center}
+  header b{font-size:22px;letter-spacing:.3px} header span{opacity:.75;font-size:14px}
+  .hero{padding:44px 40px 10px;max-width:1100px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+  h1{font-size:38px;line-height:1.15;margin:12px 0}
+  .lead{font-size:18px;color:#475569}
+  ul.s{padding-left:18px;color:#334155;line-height:1.9;font-size:16px}
+  form{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:26px;box-shadow:0 8px 30px rgba(15,23,42,.08)}
+  form h2{margin:0 0 4px} form p.sub{margin:0 0 16px;color:#64748b;font-size:14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff}
+  input:focus,select:focus,textarea:focus{outline:2px solid #6366f1;border-color:#6366f1}
+  textarea{min-height:90px;resize:vertical}
+  .check{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13px;color:#475569;margin-top:12px}
+  .check input{width:auto;margin-top:3px}
+  button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:9px;background:#4f46e5;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.6}
+  .hp{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}   /* honeypot: humans never see it */
+  .ok{display:none;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;border-radius:12px;padding:22px;text-align:center}
+  .ok h2{margin:0 0 6px} .err{color:#b91c1c;font-size:13px;margin-top:8px;display:none}
+  header nav a{color:#fff;text-decoration:none;margin-left:22px;font-size:15px;opacity:.8} header nav a:hover,header nav a.on{opacity:1;border-bottom:2px solid #818cf8;padding-bottom:3px}
+  header{flex-wrap:wrap;gap:10px}
+  footer{text-align:center;color:#94a3b8;font-size:13px;padding:30px}
+  @media(max-width:860px){.hero{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
+  /* opening animation: shows while the page loads, then fades away by itself */
+  #splash{position:fixed;inset:0;z-index:50;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+    transition:opacity .6s ease,visibility .6s;animation:splash-safety .6s ease 6s forwards} /* goes away even if the script fails */
+  #splash.done{opacity:0;visibility:hidden}
+  @keyframes splash-safety{to{opacity:0;visibility:hidden}}
+  #splash .towers{display:flex;align-items:flex-end;gap:10px;height:90px;border-bottom:3px solid #818cf8;padding:0 8px}
+  #splash .towers i{width:26px;border-radius:4px 4px 0 0;background:linear-gradient(#a5b4fc,#4f46e5);transform-origin:bottom;transform:scaleY(0);animation:rise .9s cubic-bezier(.2,.9,.3,1.2) forwards}
+  #splash .towers i:nth-child(1){height:45px}
+  #splash .towers i:nth-child(2){height:72px;animation-delay:.15s}
+  #splash .towers i:nth-child(3){height:90px;animation-delay:.3s}
+  #splash .towers i:nth-child(4){height:58px;animation-delay:.45s}
+  @keyframes rise{to{transform:scaleY(1)}}
+  #splash .name{font-size:30px;font-weight:800;letter-spacing:.5px;opacity:0;animation:appear .7s ease .6s forwards}
+  @keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  #splash .bar{width:220px;height:5px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+  #splash .bar i{display:block;height:100%;background:#818cf8;width:0;animation:fill 2s ease-in-out forwards}
+  @keyframes fill{to{width:100%}}
+  @media (prefers-reduced-motion:reduce){#splash{display:none}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true">
+  <div class="towers"><i></i><i></i><i></i><i></i></div>
+  <div class="name">Software Solution</div>
+  <div class="bar"><i></i></div>
+</div>
+<script>
+  // hide the animation when the page has loaded, after it has had time to finish (about 2 seconds)
+  (function () {
+    var started = Date.now();
+    window.addEventListener('load', function () {
+      setTimeout(function () { document.getElementById('splash').classList.add('done'); }, Math.max(0, 2200 - (Date.now() - started)));
+    });
+  })();
+</script>
+<header><b>Software Solution</b><nav><a class="on" href="/">Home</a><a href="/project3">Project 3</a></nav></header>
+
+<section class="hero">
+  <div>
+    <h1>Find your plot at Software Solution.</h1>
+    <p class="lead">Tell us what you are looking for. A member of our sales team replies within one business day.</p>
+    <ul class="s"><li>Approved residential plots</li><li>Clear titles and flexible payment plans</li><li>Free site visits every weekend</li></ul>
+  </div>
+
+  <div>
+    <form id="f" novalidate>
+      <h2>Contact us</h2>
+      <p class="sub">Fill the form and our team will get in touch.</p>
+      <label for="name">Full name *</label><input id="name" name="name" autocomplete="name">
+      <div class="row">
+        <div><label for="email">Email *</label><input id="email" name="email" type="email" autocomplete="email"></div>
+        <div><label for="phone">Phone number *</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+      </div>
+      <label for="service">Project *</label>
+      <select id="service" name="productId"><option value="">Select project…</option></select>
+      <label for="heard">How do you know about us? *</label>
+      <select id="heard" name="heardFrom">
+        <option value="">Select…</option>
+        <option>Facebook</option><option>Instagram</option><option>YouTube</option><option>WhatsApp</option>
+        <option>Google search</option><option>LinkedIn</option><option>Twitter / X</option>
+        <option>Friend / Relative</option><option>Newspaper / Hoarding</option><option>Other</option>
+      </select>
+      <label for="message">Message *</label><textarea id="message" name="message"></textarea>
+      <div class="hp" aria-hidden="true"><label>Leave this empty<input id="_hp" name="_hp" tabindex="-1" autocomplete="off"></label></div>
+      <label class="check"><input id="consent" type="checkbox"> I agree to the privacy policy and to be contacted about my enquiry.</label>
+      <div id="err" class="err"></div>
+      <button id="send" type="submit">Send enquiry</button>
+    </form>
+    <div id="ok" class="ok"><h2>Thank you!</h2><p>We received your enquiry and sent a confirmation to your email.<br>Our team will contact you shortly.</p></div>
+  </div>
+</section>
+<footer>© Software Solution – demo website for the CRM integration</footer>
+
+<script>
+  // Remember WHERE the visitor came from, on arrival, so the source survives until they submit (blueprint §4).
+  (function () {
+    const q = new URLSearchParams(location.search);
+    const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
+    if (!sessionStorage.getItem('landingPage')) {
+      sessionStorage.setItem('landingPage', location.href);
+      sessionStorage.setItem('referrer', document.referrer || '');
+      keys.forEach((k) => { if (q.get(k)) sessionStorage.setItem(k, q.get(k)); });
+    }
+  })();
+
+  // Fill the product list from the CRM. A link like ?productId=P008 pre-selects that product.
+  fetch('/api/products').then((r) => r.json()).then((j) => {
+    const list = document.getElementById('service');
+    (j.data || []).forEach((p) => list.add(new Option(p.name, p.productId)));
+    const wanted = new URLSearchParams(location.search).get('productId');
+    if (wanted) list.value = wanted;
+  }).catch(() => { /* the form still works without a product */ });
+
+  const form = document.getElementById('f');
+  const submissionId = 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8); // protects against double submit
+  const $ = (id) => document.getElementById(id);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('err'); err.style.display = 'none';
+    if (!$('name').value.trim()) return fail('Please enter your name.');
+    if (!/^\S+@\S+\.\S+$/.test($('email').value.trim())) return fail('Please enter a valid email address.');
+    if ($('phone').value.replace(/\D/g, '').length < 7) return fail('Please enter your phone number.');
+    if (!$('service').value) return fail('Please select the project.');
+    if (!$('heard').value) return fail('Please tell us how you know about us.');
+    if (!$('message').value.trim()) return fail('Please write your message.');
+    if (!$('consent').checked) return fail('Please tick the privacy consent box.');
+    $('send').disabled = true; $('send').textContent = 'Sending…';
+
+    const payload = {
+      submissionId,
+      name: $('name').value.trim(), email: $('email').value.trim(), phone: $('phone').value.trim(), countryCode: 'IN',
+      productId: $('service').value, heardFrom: $('heard').value,
+      message: $('message').value.trim(), _hp: $('_hp').value,
+      consent: { given: true, policyVersion: 'v1' },
+      pageUrl: location.href, landingPage: sessionStorage.getItem('landingPage') || location.href, referrer: sessionStorage.getItem('referrer') || undefined,
+    };
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'].forEach((k) => { const v = sessionStorage.getItem(k); if (v) payload[k] = v; });
+
+    try {
+      const res = await fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j?.error?.message || 'Something went wrong'); }
+      form.style.display = 'none'; $('ok').style.display = 'block';
+    } catch (x) { fail(x.message); $('send').disabled = false; $('send').textContent = 'Send enquiry'; }
+  });
+  function fail(m) { const e = $('err'); e.textContent = m; e.style.display = 'block'; }
+</script>
+</body>
+</html>
