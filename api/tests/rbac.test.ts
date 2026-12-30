@@ -33,6 +33,7 @@ const BOSSES: Role[] = [...ADMINS, 'manager'];
 const MATRIX: Array<['get' | 'post' | 'patch' | 'del', string, Role[]]> = [
   ['post', '/users', ADMINS],
   ['post', '/users/999999/deactivate', ADMINS],
+  ['del', '/users/999999', ADMINS],
   ['post', '/roles', ['super']],
   ['patch', '/settings', ADMINS],
   ['post', '/services', ['super']], // products: Super Admin only

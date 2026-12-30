@@ -611,6 +611,22 @@ describe('administration', () => {
     expect(audit.body.data.length).toBeGreaterThan(0);
   });
 
+  it('deletes a user only after their open leads are moved, and frees the email', async () => {
+    const roleId = (await db('roles').where({ name: 'Sales Executive' }).first()).id;
+    const body = { name: 'Leaver', email: 'leaver@example.com', password: 'Demo@12345', roleId };
+    const id = (await admin.post('/users', body)).body.data.id;
+    const lead = await db('leads').whereNull('deleted_at').whereNotIn('status', ['Lost', 'Converted', 'Unqualified', 'Duplicate']).first();
+    await db('leads').where({ id: lead.id }).update({ owner_id: id });
+
+    expect((await admin.del(`/users/${id}`)).status).toBe(409);
+    await db('leads').where({ id: lead.id }).update({ owner_id: lead.owner_id });
+    expect((await admin.del(`/users/${id}`)).status).toBe(200);
+
+    expect((await admin.get(`/users/${id}`)).status).toBe(404);
+    expect((await request(app).post('/api/v1/auth/login').send({ email: body.email, password: body.password })).status).toBe(401);
+    expect((await admin.post('/users', body)).status).toBe(201);
+  });
+
   it('never returns api key secrets after creation and masks hashes in audit', async () => {
     const created = await admin.post('/api-keys', { name: 'Secret check' });
     const fullKey: string = created.body.data.key;

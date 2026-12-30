@@ -13,6 +13,7 @@ import { passwordSchema, BCRYPT_COST } from '../auth/auth.routes';
 import { PERMISSIONS } from '../../core/permissions';
 import { randomToken, sha256 } from '../../core/util';
 import { issueResetOtp } from '../auth/otp.service';
+import { CLOSED_STATUSES } from '../leads/leads.service';
 import { queueEmail } from '../email/email.service';
 import { config } from '../../config';
 import { escapeHtml } from '../../core/util';
@@ -200,6 +201,34 @@ usersRouter.post(
   }),
 );
 
+/** Remove a person from the CRM. The row is kept (soft delete) so past leads, notes and bookings still show their name,
+ *  and the email is freed so it can be used for a new account. Open leads must be given to someone else first. */
+usersRouter.delete(
+  '/users/:id',
+  requirePerm('users:manage'),
+  asyncHandler(async (req, res) => {
+    const auth = getAuth(req);
+    const existing = await db('users').where({ id: req.params.id }).whereNull('deleted_at').first();
+    if (!existing) throw notFound('User');
+    if (existing.id === auth.userId) throw badRequest('You cannot delete yourself');
+    if ((await isSuperAdmin(existing.role_id)) && auth.roleName !== 'Super Admin') throw forbidden('Admins cannot delete Super Admins');
+    const open = await db('leads').where({ owner_id: existing.id }).whereNull('deleted_at').whereNotIn('status', CLOSED_STATUSES).count({ c: '*' }).first();
+    const openCount = Number((open as any).c);
+    if (openCount > 0) throw conflict(`This person still has ${openCount} open lead(s). Assign them to someone else first (All leads > filter by sales person > Assign).`, null, 'USER_HAS_LEADS');
+    await db.transaction(async (trx) => {
+      await trx('users').where({ id: existing.id }).update({
+        deleted_at: new Date(), is_active: 0, receives_leads: 0, team_id: null,
+        email: `deleted-${existing.id}-${existing.email}`.slice(0, 190), updated_by: auth.userId,
+      });
+      await trx('teams').where({ manager_id: existing.id }).update({ manager_id: null });
+      await trx('user_services').where({ user_id: existing.id }).delete();
+      await trx('refresh_tokens').where({ user_id: existing.id }).whereNull('revoked_at').update({ revoked_at: new Date() });
+    });
+    await audit(auth, 'user.delete', 'user', existing.id, { name: existing.name, email: existing.email }, null);
+    res.json({ data: { ok: true } });
+  }),
+);
+
 usersRouter.post(
   '/users/:id/reset-password',
   requirePerm('users:manage'),
@@ -283,6 +312,7 @@ usersRouter.patch(
     const role = await db('roles').where({ id: req.params.id }).first();
     if (!role) throw notFound('Role');
     if (role.name === 'Super Admin') throw forbidden('The Super Admin role cannot be modified');
+    if (b.name !== undefined && (await db('roles').where({ name: b.name }).whereNot({ id: role.id }).first())) throw conflict('A role with this name already exists');
     const before = Object.fromEntries(
       (await db('role_permissions as rp').join('permissions as p', 'p.id', 'rp.permission_id').where('rp.role_id', role.id).select('p.perm_key', 'rp.scope'))
         .map((g: any) => [g.perm_key, g.scope]),
