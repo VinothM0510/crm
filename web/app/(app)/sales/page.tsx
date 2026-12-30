@@ -30,10 +30,15 @@ function Sales() {
   const [done, setDone] = useState<any>(null);
   const [cancel, setCancel] = useState<any>(null);
   const dates = periodRange(period);
+  // which visit list is open under the cards
+  const [visits, setVisits] = useState<'today' | 'done' | null>(null);
   const q = useQuery({ queryKey: ['sales-summary', dates], queryFn: () => api.get('/sales/summary', { ...dates, tzOffset: tzOffset() }).then((r) => r.data) });
   const bookings = useQuery({ queryKey: ['bookings', dates, page], queryFn: () => api.get('/bookings', { ...dates, page, limit: PAGE_SIZE }), placeholderData: (p) => p });
   const d = q.data;
   const rows: any[] = bookings.data?.data ?? [];
+  // the cards open the records behind their number: a section lower on this page, or the filtered lead list
+  const show = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const openEnquiries = () => router.push(`/leads?${new URLSearchParams({ from: new Date(`${dates.from}T00:00:00`).toISOString(), to: new Date(`${dates.to}T23:59:59`).toISOString() })}`);
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
@@ -43,16 +48,32 @@ function Sales() {
       {!d ? <Skeleton className="h-40" /> : (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <Stat label="Bookings today" value={d.cards.bookingsToday} tone={d.cards.bookingsToday ? 'ok' : undefined} />
-            <Stat label="Enquiries" value={d.cards.enquiries} />
-            <Stat label="Site visits today" value={d.cards.siteVisitsToday} tone={d.cards.siteVisitsToday ? 'warn' : undefined} />
-            <Stat label="Site visits done" value={d.cards.siteVisitsDone} />
+            <Stat label="Bookings today" value={d.cards.bookingsToday} tone={d.cards.bookingsToday ? 'ok' : undefined} onClick={() => { setPeriod('today'); show('bookings'); }} />
+            <Stat label="Enquiries" value={d.cards.enquiries} onClick={openEnquiries} />
+            <Stat label="Site visits today" value={d.cards.siteVisitsToday} tone={d.cards.siteVisitsToday ? 'warn' : undefined} onClick={() => setVisits(visits === 'today' ? null : 'today')} />
+            <Stat label="Site visits done" value={d.cards.siteVisitsDone} onClick={() => setVisits(visits === 'done' ? null : 'done')} />
             <Stat label="Overdue follow-ups" value={d.cards.overdueFollowUps} tone={d.cards.overdueFollowUps ? 'danger' : undefined} href="/leads?followUpDue=overdue" />
-            <Stat label="Bookings" value={d.cards.bookings} tone="ok" />
+            <Stat label="Bookings" value={d.cards.bookings} tone="ok" onClick={() => show('bookings')} />
             {/* money is on its own page, not on this screen */}
             {can('deals:value') && <Stat label="Money" value={<span className="text-accent">₹ View</span>} sub="Click to see amounts" onClick={() => router.push(`/sales/money?period=${period}`)} />}
           </div>
 
+          {visits && (
+            <Card title={visits === 'today' ? `Site visits today (${d.cards.siteVisitsToday})` : `Site visits done (${d.cards.siteVisitsDone})`}
+              actions={<button className="btn-ghost py-1" onClick={() => setVisits(null)}>Close</button>}>
+              {!(visits === 'today' ? d.todayVisits : d.doneVisits)?.length ? <p className="text-sm text-muted">{visits === 'today' ? 'No site visits planned for today.' : 'No site visits completed in this period.'}</p> : (
+                <PagedTable key={visits} head={['Customer', 'Details', visits === 'today' ? 'Time' : 'Done on', '']}
+                  rows={(visits === 'today' ? d.todayVisits : d.doneVisits).map((v: any) => [
+                    <Link key="c" href={`/leads/${v.leadId}`} className="font-medium text-accent hover:underline">{fullName(v)}</Link>,
+                    <span key="d" className="text-xs text-muted">{[v.productName, v.phoneE164, v.assignedToName, v.notes].filter(Boolean).join(' · ')}</span>,
+                    <span key="w" className="text-xs">{exactTime(visits === 'today' ? v.dueAt : v.completedAt)}</span>,
+                    <div key="a" className="text-right">{visits === 'today' && can('followups:update') && <button className="btn-secondary py-1" onClick={() => setDone(v)}>Visit done</button>}</div>,
+                  ])} />
+              )}
+            </Card>
+          )}
+
+          <div id="bookings" className="scroll-mt-20">
           <Card title="Bookings" pad={false}>
             {rows.length === 0 ? <p className="p-4 text-sm text-muted">No bookings in this period. Open a lead and click “Book unit”.</p> : (
               <>
@@ -69,7 +90,9 @@ function Sales() {
               </>
             )}
           </Card>
+          </div>
 
+          <div>
           <Card title="Site visits to do">
             {d.upcomingVisits.length === 0 ? <p className="text-sm text-muted">No site visits planned. Open a lead and click “Schedule site visit”.</p> : (
               <PagedTable head={['Customer', 'Details', 'When', '']}
@@ -81,6 +104,7 @@ function Sales() {
                 ])} />
             )}
           </Card>
+          </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card title="By product"><PagedTable head={['Product', 'Enquiries', 'Visits', 'Bookings']}

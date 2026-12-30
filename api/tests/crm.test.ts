@@ -590,8 +590,12 @@ describe('automation', () => {
     const owner = ids.owner2 === ids['rep1@example.com'] ? rep1 : rep2;
     const first = await owner.post(`/leads/${ids.lead2}/status`, { status: 'Attempted Contact' });
     expect(first.status).toBe(200);
-    const nurt = await owner.post(`/leads/${ids.lead2}/status`, { status: 'Nurturing', nextFollowUpAt: future(48) });
-    expect(nurt.status).toBe(200);
+    // Nurturing is no longer offered; records already in it still come back to sales
+    for (const status of ['Nurturing', 'Unqualified']) {
+      expect((await owner.post(`/leads/${ids.lead2}/status`, { status, nextFollowUpAt: future(48) })).status).toBe(422);
+    }
+    await db('leads').where({ id: ids.lead2 }).update({ status: 'Nurturing' });
+    await db('follow_ups').insert({ uuid: 'nurture-test', entity_type: 'lead', entity_id: ids.lead2, assigned_to: ids.owner2, due_at: new Date(), type: 'call', status: 'pending' });
     await db('follow_ups').where({ entity_type: 'lead', entity_id: ids.lead2, status: 'pending' }).update({ due_at: new Date(Date.now() - 60_000) });
     await db('leads').where({ id: ids.lead2 }).update({ next_follow_up_at: new Date(Date.now() - 60_000) });
     await schedulers.nurtureResurface();
@@ -625,6 +629,15 @@ describe('administration', () => {
     expect((await admin.get(`/users/${id}`)).status).toBe(404);
     expect((await request(app).post('/api/v1/auth/login').send({ email: body.email, password: body.password })).status).toBe(401);
     expect((await admin.post('/users', body)).status).toBe(201);
+  });
+
+  it('filters leads by the role of the person holding them', async () => {
+    const roles = (await rep1.get('/leads/roles')).body.data as any[];
+    const sales = roles.find((r) => r.name === 'Sales Executive');
+    const rows = (await admin.get(`/leads?role=${sales.id}&limit=100`)).body.data as any[];
+    const holders = await db('users').where({ role_id: sales.id }).pluck('id');
+    const expected = await db('leads').whereNull('deleted_at').whereIn('owner_id', holders).pluck('id');
+    expect(rows.map((r) => r.id).sort()).toEqual(expected.sort());
   });
 
   it('never returns api key secrets after creation and masks hashes in audit', async () => {

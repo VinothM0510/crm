@@ -1,8 +1,8 @@
 export const LEAD_STATUSES = [
-  'New', 'Assigned', 'Attempted Contact', 'Contacted', 'Qualifying', 'Qualified', 'Nurturing', 'Unqualified', 'Duplicate', 'Converted', 'Lost',
+  'New', 'Assigned', 'Attempted Contact', 'Contacted', 'Qualifying', 'Qualified', 'Duplicate', 'Converted', 'Lost',
 ] as const;
 
-export const OPEN_BOARD_STATUSES = ['New', 'Assigned', 'Attempted Contact', 'Contacted', 'Qualifying', 'Qualified', 'Nurturing'];
+export const OPEN_BOARD_STATUSES = ['New', 'Assigned', 'Attempted Contact', 'Contacted', 'Qualifying', 'Qualified'];
 
 export const NEEDS_FOLLOW_UP = ['Contacted', 'Qualifying', 'Nurturing'];
 

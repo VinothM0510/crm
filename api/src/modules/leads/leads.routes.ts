@@ -69,6 +69,9 @@ export async function applyLeadFilters(qb: ReturnType<typeof baseLeadQuery>, req
       if (wantNull) b.orWhereNull('l.owner_id');
     });
   }
+  // leads held by anyone who has one of these roles
+  const roleIds = qList(req.query.role).map(Number).filter(Number.isFinite);
+  if (roleIds.length) qb.whereIn('l.owner_id', db('users').select('id').whereIn('role_id', roleIds).whereNull('deleted_at'));
   const src = qList(req.query.source).map(Number).filter(Number.isFinite);
   if (src.length) qb.whereIn('l.source_id', src);
   const svc = qList(req.query.service).map(Number).filter(Number.isFinite);
@@ -113,6 +116,15 @@ const SORTS = {
   next_follow_up_at: 'l.next_follow_up_at', last_activity_at: 'l.last_activity_at', expected_value: 'l.expected_value',
   owner: 'o.name', source: 'src.name', project: 'sv.name', mobile: 'c.phone_e164', name: 'c.first_name',
 };
+
+/** Role names for the Roles filter (anyone who can see leads may use it, without the Users rights). */
+leadsRouter.get(
+  '/leads/roles',
+  requirePerm('leads:view'),
+  asyncHandler(async (_req, res) => {
+    res.json({ data: await db('roles').orderBy('id').select('id', 'name') });
+  }),
+);
 
 /** Counts for the All / Fresh Leads / Not Interested tabs, honouring every filter except status. */
 leadsRouter.get(

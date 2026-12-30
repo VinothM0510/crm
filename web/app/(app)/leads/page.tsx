@@ -25,6 +25,7 @@ function Leads() {
   const services = useServices();
   const tags = useTags();
   const users = useUsers(can('leads:assign') || can('users:view'));
+  const roles = useQuery({ queryKey: ['lead-roles'], queryFn: () => api.get('/leads/roles').then((r) => r.data as any[]) });
 
   const mode = u.get('mode') === 'board' ? 'board' : 'table';
   const [search, setSearch] = useState(u.get('q'));
@@ -40,7 +41,7 @@ function Leads() {
   }, [view.data?.id]);
 
   const filters = {
-    status: u.get('status'), owner: u.get('owner'), source: u.get('source'), service: u.get('service'), priority: u.get('priority'),
+    status: u.get('status'), owner: u.get('owner'), role: u.get('role'), source: u.get('source'), service: u.get('service'), priority: u.get('priority'),
     followUpDue: u.get('followUpDue'), from: u.get('from'), to: u.get('to'), tag: u.get('tag'), open: u.get('open'), slaBreached: u.get('slaBreached'), noFollowUp: u.get('noFollowUp'),
     possibleDuplicate: u.get('possibleDuplicate'), campaign: u.get('campaign'), mainSource: u.get('mainSource'),
   };
@@ -98,7 +99,8 @@ function Leads() {
   const chips: Array<[string, string]> = [];
   const nameOf = (list: any[] | undefined, id: string) => list?.find((x) => String(x.id) === id)?.name ?? id;
   if (filters.status) chips.push(['status', `Status: ${filters.status.split(',').join(', ')}`]);
-  if (filters.owner) chips.push(['owner', `Sales person: ${filters.owner === 'unassigned' ? 'Unassigned' : filters.owner === 'me' ? 'Me' : nameOf(users.data, filters.owner)}`]);
+  if (filters.owner) chips.push(['owner', `User: ${filters.owner === 'unassigned' ? 'Unassigned' : filters.owner === 'me' ? 'Me' : nameOf(users.data, filters.owner)}`]);
+  if (filters.role) chips.push(['role', `Role: ${nameOf(roles.data, filters.role)}`]);
   if (filters.source) chips.push(['source', `Source: ${nameOf(sources.data, filters.source)}`]);
   if (filters.service) chips.push(['service', `Project: ${nameOf(services.data, filters.service)}`]);
   if (filters.mainSource) chips.push(['mainSource', `Main source: ${filters.mainSource}`]);
@@ -131,13 +133,11 @@ function Leads() {
       <div className="card mb-3 p-3">
         <div className="flex flex-wrap items-center gap-2">
           <input className="input w-full sm:w-56" placeholder="Search name, mobile, email…" aria-label="Search leads" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <Sel label="Sales person" value={filters.owner} onChange={(v) => u.set({ owner: v, viewId: null })} options={[['me', 'Me'], ['unassigned', 'Unassigned'], ...(users.data?.map((x: any) => [String(x.id), x.name] as [string, string]) ?? [])]} />
-          <Sel label="Main source" value={filters.mainSource} onChange={(v) => u.set({ mainSource: v, viewId: null })} options={[['Digital Marketing', 'Digital Marketing'], ['Offline', 'Offline'], ['Referral', 'Referral']]} />
-          <Sel label="Source" value={filters.source} onChange={(v) => u.set({ source: v, viewId: null })} options={sources.data?.map((x) => [String(x.id), x.name]) ?? []} />
+          <Sel label="Roles" value={filters.role} onChange={(v) => u.set({ role: v, viewId: null })} options={roles.data?.map((x) => [String(x.id), x.name]) ?? []} />
+          <Sel label="Users" value={filters.owner} onChange={(v) => u.set({ owner: v, viewId: null })} options={[['me', 'Me'], ['unassigned', 'Unassigned'], ...(users.data?.map((x: any) => [String(x.id), x.name] as [string, string]) ?? [])]} />
           <Sel label="Status" value={filters.status.split(',').length === 1 ? filters.status : ''} onChange={(v) => u.set({ status: v, viewId: null })} options={LEAD_STATUSES.map((s) => [s, s])} />
           <Sel label="Project" value={filters.service} onChange={(v) => u.set({ service: v, viewId: null })} options={services.data?.map((x) => [String(x.id), x.name]) ?? []} />
           <Sel label="Priority" value={filters.priority} onChange={(v) => u.set({ priority: v, viewId: null })} options={PRIORITIES.map((p) => [p, p])} />
-          <Sel label="Tag" value={filters.tag} onChange={(v) => u.set({ tag: v, viewId: null })} options={tags.data?.map((x) => [String(x.id), x.name]) ?? []} />
           <div className="flex items-center gap-1 text-xs text-muted" role="group" aria-label="Created date range">
             Created
             <input type="date" className="input w-auto py-1.5" aria-label="Created from" value={filters.from ? filters.from.slice(0, 10) : ''} onChange={(e) => u.set({ from: dayFrom(e.target.value), viewId: null })} />

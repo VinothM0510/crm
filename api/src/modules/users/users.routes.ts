@@ -214,7 +214,7 @@ usersRouter.delete(
     if ((await isSuperAdmin(existing.role_id)) && auth.roleName !== 'Super Admin') throw forbidden('Admins cannot delete Super Admins');
     const open = await db('leads').where({ owner_id: existing.id }).whereNull('deleted_at').whereNotIn('status', CLOSED_STATUSES).count({ c: '*' }).first();
     const openCount = Number((open as any).c);
-    if (openCount > 0) throw conflict(`This person still has ${openCount} open lead(s). Assign them to someone else first (All leads > filter by sales person > Assign).`, null, 'USER_HAS_LEADS');
+    if (openCount > 0) throw conflict(`This person still has ${openCount} open lead(s). Assign them to someone else first (All leads > Users filter > select their leads > Assign).`, null, 'USER_HAS_LEADS');
     await db.transaction(async (trx) => {
       await trx('users').where({ id: existing.id }).update({
         deleted_at: new Date(), is_active: 0, receives_leads: 0, team_id: null,

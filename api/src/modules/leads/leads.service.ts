@@ -10,12 +10,13 @@ export const CLOSED_STATUSES = ['Lost', 'Converted', 'Unqualified', 'Duplicate']
 export const isOpenStatus = (s: string) => !CLOSED_STATUSES.includes(s);
 
 export const TRANSITIONS: Record<string, string[]> = {
-  New: ['Assigned', 'Duplicate', 'Unqualified'],
+  // Nurturing and Unqualified are no longer offered; their own rows stay so an old record can still be moved on
+  New: ['Assigned', 'Duplicate', 'Lost'],
   Assigned: ['Attempted Contact', 'Contacted'],
-  'Attempted Contact': ['Contacted', 'Nurturing', 'Lost'],
-  Contacted: ['Qualifying', 'Unqualified', 'Lost'],
-  Qualifying: ['Qualified', 'Nurturing', 'Unqualified', 'Lost'],
-  Qualified: ['Nurturing', 'Lost'], // Qualified -> Converted happens only through the convert action
+  'Attempted Contact': ['Contacted', 'Lost'],
+  Contacted: ['Qualifying', 'Lost'],
+  Qualifying: ['Qualified', 'Lost'],
+  Qualified: ['Lost'], // Qualified -> Converted happens only through the convert action
   Nurturing: ['Contacted', 'Lost'],
   Unqualified: [],
   Duplicate: [],

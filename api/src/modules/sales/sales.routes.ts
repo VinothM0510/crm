@@ -266,7 +266,7 @@ salesRouter.get(
       return qb;
     };
 
-    const [upcoming, overdue, leadRows, visitRows, bookingRows, people, peopleLeads, peopleVisits, peopleCalls, peopleBookings, products, leadsTodayRows] = await Promise.all([
+    const [upcoming, overdue, leadRows, visitRows, bookingRows, people, peopleLeads, peopleVisits, peopleCalls, peopleBookings, products, leadsTodayRows, doneList, todayVisits] = await Promise.all([
       followUps().join('contacts as c', 'c.id', 'l.contact_id').leftJoin('services as s', 's.id', 'l.service_id').join('users as u', 'u.id', 'f.assigned_to')
         .where('f.type', 'site_visit').where('f.status', 'pending').orderBy('f.due_at').limit(30)
         .select('f.id', 'f.due_at', 'f.type', 'f.notes', 'f.entity_id as lead_id', 'c.first_name', 'c.last_name', 'c.phone_e164', 's.name as product_name', 'u.name as assigned_to_name'),
@@ -281,6 +281,13 @@ salesRouter.get(
       booked().groupBy('b.sold_by').select('b.sold_by as user_id').count({ n: '*' }).sum({ value: 'b.total_price' }),
       db('services').whereNull('deleted_at').orderBy('name').select('id', 'name'),
       leads().where('l.created_at', '>=', todayStart).where('l.created_at', '<', todayEnd).groupBy('l.service_id').select('l.service_id').count({ n: '*' }),
+      visitsDone().join('contacts as c', 'c.id', 'l.contact_id').leftJoin('services as s', 's.id', 'l.service_id').join('users as u', 'u.id', 'f.assigned_to')
+        .orderBy('f.completed_at', 'desc').limit(100)
+        .select('f.id', 'f.completed_at', 'f.notes', 'f.entity_id as lead_id', 'c.first_name', 'c.last_name', 'c.phone_e164', 's.name as product_name', 'u.name as assigned_to_name'),
+      // only today's visits (older pending ones are overdue, not "today")
+      followUps().join('contacts as c', 'c.id', 'l.contact_id').leftJoin('services as s', 's.id', 'l.service_id').join('users as u', 'u.id', 'f.assigned_to')
+        .where('f.type', 'site_visit').where('f.status', 'pending').where('f.due_at', '>=', todayStart).where('f.due_at', '<', todayEnd).orderBy('f.due_at')
+        .select('f.id', 'f.due_at', 'f.type', 'f.notes', 'f.entity_id as lead_id', 'c.first_name', 'c.last_name', 'c.phone_e164', 's.name as product_name', 'u.name as assigned_to_name'),
     ]);
 
     // money actually received in the period, and what is still to be collected on all live bookings
@@ -326,7 +333,7 @@ salesRouter.get(
         from, to, today,
         cards: {
           enquiries: total('enquiries'),
-          site_visits_today: (upcoming as any[]).filter((v) => new Date(v.due_at) < todayEnd).length,
+          site_visits_today: (todayVisits as any[]).length,
           site_visits_done: total('site_visits'),
           overdue_follow_ups: num((overdue as any)?.n),
           bookings: total('bookings'),
@@ -335,6 +342,8 @@ salesRouter.get(
         },
         by_day: (dayRows as any[]).map((r) => hideMoney(auth, { day: r.day, bookings: num(r.n), value: num(r.value) })),
         upcoming_visits: upcoming,
+        done_visits: doneList,
+        today_visits: todayVisits,
         by_product: byProduct.map((r) => hideMoney(auth, r)),
         by_person: byPerson.map((r) => hideMoney(auth, r)),
       },
